@@ -1,22 +1,66 @@
 name: Deploy
 
 # Push to main → live site. Pull requests → a private preview URL posted on the PR.
-# A rebuild every 2 hours keeps the Shows list current from the Music calendar.
+# Shows come from the Music calendar at build time. Every 15 minutes a quick check
+# fingerprints the calendar and rebuilds only when it changed (or every 3 hours anyway,
+# so finished shows move to "past"). GitHub drops many scheduled runs, which is why the
+# old 2-hourly rebuild often went 8-10 hours without running.
 on:
   push:
     branches: [main]
   pull_request:
   schedule:
-    - cron: "17 */2 * * *" # every 2 hours, so new calendar entries show up quickly
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
-concurrency:
-  group: deploy-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  deploy:
+  calendar-check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.decide.outputs.changed }}
+      key: ${{ steps.decide.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: fp
+        run: node scripts/calendar-fingerprint.mjs
+        env:
+          MUSIC_CALENDAR_ID: ${{ vars.MUSIC_CALENDAR_ID }}
+          GOOGLE_CALENDAR_API_KEY: ${{ secrets.GOOGLE_CALENDAR_API_KEY }}
+      - id: key
+        run: echo "key=music-cal-${{ steps.fp.outputs.fingerprint }}-$(date -u +%Y%m%d)-$(( 10#$(date -u +%H) / 3 ))" >> "$GITHUB_OUTPUT"
+      - id: seen
+        if: github.event_name == 'schedule' && steps.fp.outputs.fingerprint != 'unknown'
+        uses: actions/cache/restore@v4
+        with:
+          path: .calendar-stamp
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+      - id: decide
+        run: |
+          echo "key=${{ steps.key.outputs.key }}" >> "$GITHUB_OUTPUT"
+          if [ "${{ steps.seen.outputs.cache-hit }}" = "true" ]; then
+            echo "Calendar unchanged since the last deploy; skipping the rebuild."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: calendar-check
+    if: needs.calendar-check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    # Pull requests cancel their older previews; main deploys queue so a calendar
+    # refresh never cancels a code deploy halfway.
+    concurrency:
+      group: deploy-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     permissions:
       contents: read
       pull-requests: write
@@ -79,6 +123,15 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: tritone-site
           channelId: live
+      - name: Remember this calendar version
+        if: github.event_name != 'pull_request'
+        run: echo "${{ needs.calendar-check.outputs.key }}" > .calendar-stamp
+      - uses: actions/cache/save@v4
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        with:
+          path: .calendar-stamp
+          key: ${{ needs.calendar-check.outputs.key }}
       - name: Ping IndexNow (Bing and friends)
         if: github.event_name == 'push'
         run: node scripts/indexnow.mjs
