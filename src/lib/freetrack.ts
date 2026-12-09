@@ -29,6 +29,8 @@ export const GIFTS: Record<string, { title: string; band: string; src: string; f
     file: "lucky-7-mood-indigo-tritone-productions.mp3",
   },
 };
+// Stable keys printed on QR signs: point them at whichever song is current, no reprint needed.
+GIFTS["lucky-7"] = GIFTS["mood-indigo"];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -130,7 +132,12 @@ export function initFreeTrack() {
       });
   });
 
-  root.querySelectorAll<HTMLAnchorElement>("[data-tip]").forEach((a) => a.addEventListener("click", () => setTimeout(() => go("thanks"), 400)));
+  root.querySelectorAll<HTMLAnchorElement>("[data-tip]").forEach((a) =>
+    a.addEventListener("click", () => {
+      track("free_track", "tip_" + (a.dataset.tip || "link").toLowerCase());
+      if (!screens.tip.hidden) setTimeout(() => go("thanks"), 400);
+    }),
+  );
   q("[data-skip]").addEventListener("click", () => go("thanks"));
   q("[data-restart]").addEventListener("click", () => { form.reset(); go("form"); });
 }
