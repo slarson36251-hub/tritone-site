@@ -166,6 +166,23 @@
             "value": "public, max-age=2592000"
           }
         ]
+      },
+      {
+        "source": "/video/**",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=2592000"
+          },
+          {
+            "key": "Cross-Origin-Opener-Policy",
+            "value": "unsafe-none"
+          }
+        ]
       }
     ],
     "redirects": [
