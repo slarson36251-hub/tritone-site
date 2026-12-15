@@ -17,9 +17,9 @@ export const ENDPOINT =
   "https://script.google.com/macros/s/AKfycby7DXnYPXt2odT9N5PLVtecmN9ZJNuJFt20iwsX8rMxPHS5TJu6g5QXnfWEO3U2ejI_eA/exec";
 
 /**
- * Song gifts picked by a ?track= link (the gig QR signs). The visitor still signs up as
- * usual; the chosen song is passed to the Apps Script as `track` and offered for download
- * right away on the next screen, so it arrives whatever the script emails.
+ * Song gifts picked by a ?track= link (the gig QR signs). The visitor signs up as usual and goes
+ * straight to the tip screen; the key is passed to the Apps Script as `gift` (plus a readable
+ * `track`), and the script emails the matching branded download (see docs/free-track-mailer.md).
  */
 export const GIFTS: Record<string, { title: string; band: string; src: string; file: string }> = {
   "mood-indigo": {
@@ -71,21 +71,12 @@ export function initFreeTrack() {
   const album = ALBUMS[key] && Number(albumEl.dataset.count) > 0 ? ALBUMS[key] : null;
   if (album) {
     const n = albumEl.dataset.count;
-    q("#ft-lede").textContent = `Drop your name and email and all ${n} ${album.band} recordings are yours to keep.`;
-    q("#ft-inbox").textContent = `Here are your ${album.band} songs. Tap each one to download.`;
-    albumEl.querySelectorAll<HTMLAnchorElement>("[data-album-track]").forEach((a) =>
-      a.addEventListener("click", () => track("free_track", "download")),
-    );
+    q("#ft-lede").textContent = `Drop your name and email and we’ll email you all ${n} ${album.band} recordings to keep.`;
+    q("#ft-inbox").textContent = `Your ${album.band} songs are on the way to your inbox. Check your email in a minute or two.`;
   }
   if (gift) {
-    q("#ft-lede").textContent = `Drop your name and email and ${gift.band}'s “${gift.title}” is yours to keep.`;
-    const link = q<HTMLAnchorElement>("#ft-gift-link");
-    link.href = gift.src;
-    link.download = gift.file;
-    link.textContent = `Download “${gift.title}”`;
-    q("#ft-gift-note").textContent = `${gift.band} · MP3`;
-    q("#ft-inbox").textContent = "Here's your song. We'll send the link to your inbox too.";
-    link.addEventListener("click", () => track("free_track", "download"));
+    q("#ft-lede").textContent = `Drop your name and email and we’ll email you ${gift.band}'s “${gift.title}” to keep.`;
+    q("#ft-inbox").textContent = `“${gift.title}” is on the way to your inbox. Check your email in a minute or two.`;
   }
 
   const rules: [HTMLInputElement, (v: string) => boolean][] = [
@@ -118,7 +109,7 @@ export function initFreeTrack() {
       lastName: last.value.trim(),
       email: email.value.trim(),
       name: (first.value.trim() + " " + last.value.trim()).trim(),
-      ...(gift ? { track: gift.title + " (" + gift.band + ")" } : album ? { track: "All " + album.band + " recordings" } : {}),
+      ...(gift ? { track: gift.title + " (" + gift.band + ")", gift: key } : album ? { track: "All " + album.band + " recordings", gift: key } : {}),
     };
     busy = true;
     btn.disabled = true;
@@ -129,10 +120,9 @@ export function initFreeTrack() {
         if (!r.ok) throw new Error("HTTP " + r.status);
         let body: any = null;
         try { body = await r.json(); } catch { /* a non-JSON 2xx still means the row went in */ }
-        if (body && body.ok === false) throw new Error(String(body.error || "rejected"));
+        if (body && (body.ok === false || body.result === "error")) throw new Error(String(body.error || body.message || "rejected"));
         track("free_track", "signup"); // never the name or email
-        if (gift) q("#ft-gift").hidden = false;
-        if (album) albumEl.hidden = false;
+
         go("tip");
       })
       .catch(() => {
