@@ -7,11 +7,11 @@
 2. emails the fan. When the request carries `gift: <key>` (from a `?track=<key>` QR link) it sends the
    branded gift email for that key (`GIFTS` in the script); otherwise the original catalog free-track email.
 
-Current gift keys (added 2026-12-15, deployment version 4):
+Current gift keys (added 2026-12-15, deployment version 5):
 
 | key | sends |
 | --- | --- |
-| `lucky-7` | all 9 Lucky 7 songs: ZIP button + one link per MP3, then Venmo / PayPal tip buttons |
+| `lucky-7` | all 9 Lucky 7 songs: "Download Album" (ZIP) button + one link per MP3, then Venmo / PayPal tip buttons |
 | `mood-indigo` | Lucky 7 "Mood Indigo" only |
 
 The email links to files on this site: `/audio/lucky-7/*.mp3`, the ZIP that `scripts/band-zips.mjs` builds
