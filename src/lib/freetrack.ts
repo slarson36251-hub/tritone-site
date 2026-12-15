@@ -29,8 +29,10 @@ export const GIFTS: Record<string, { title: string; band: string; src: string; f
     file: "lucky-7-mood-indigo-tritone-productions.mp3",
   },
 };
-// Stable keys printed on QR signs: point them at whichever song is current, no reprint needed.
-GIFTS["lucky-7"] = GIFTS["mood-indigo"];
+/** Keys that give a band's whole set of recordings (the list rendered into #ft-album) instead of one song. */
+const ALBUMS: Record<string, { band: string }> = {
+  "lucky-7": { band: "Lucky 7" }, // printed on the Dec 2026 tip-the-band QR signs
+};
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -63,7 +65,18 @@ export function initFreeTrack() {
   const openedAt = Date.now();
   const hp = q<HTMLInputElement>("#ft-company");
 
-  const gift = GIFTS[new URLSearchParams(location.search).get("track") || ""];
+  const key = new URLSearchParams(location.search).get("track") || "";
+  const gift = GIFTS[key];
+  const albumEl = q("#ft-album");
+  const album = ALBUMS[key] && Number(albumEl.dataset.count) > 0 ? ALBUMS[key] : null;
+  if (album) {
+    const n = albumEl.dataset.count;
+    q("#ft-lede").textContent = `Drop your name and email and all ${n} ${album.band} recordings are yours to keep.`;
+    q("#ft-inbox").textContent = `Here are your ${album.band} songs. Tap each one to download.`;
+    albumEl.querySelectorAll<HTMLAnchorElement>("[data-album-track]").forEach((a) =>
+      a.addEventListener("click", () => track("free_track", "download")),
+    );
+  }
   if (gift) {
     q("#ft-lede").textContent = `Drop your name and email and ${gift.band}'s “${gift.title}” is yours to keep.`;
     const link = q<HTMLAnchorElement>("#ft-gift-link");
@@ -105,7 +118,7 @@ export function initFreeTrack() {
       lastName: last.value.trim(),
       email: email.value.trim(),
       name: (first.value.trim() + " " + last.value.trim()).trim(),
-      ...(gift ? { track: gift.title + " (" + gift.band + ")" } : {}),
+      ...(gift ? { track: gift.title + " (" + gift.band + ")" } : album ? { track: "All " + album.band + " recordings" } : {}),
     };
     busy = true;
     btn.disabled = true;
@@ -119,6 +132,7 @@ export function initFreeTrack() {
         if (body && body.ok === false) throw new Error(String(body.error || "rejected"));
         track("free_track", "signup"); // never the name or email
         if (gift) q("#ft-gift").hidden = false;
+        if (album) albumEl.hidden = false;
         go("tip");
       })
       .catch(() => {
