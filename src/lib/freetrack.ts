@@ -71,6 +71,8 @@ export function initFreeTrack() {
   const album = ALBUMS[key] && Number(albumEl.dataset.count) > 0 ? ALBUMS[key] : null;
   if (album) {
     const n = albumEl.dataset.count;
+    q("#ft-title").textContent = "A free album, on us";
+    q("#ft-submit").textContent = "Get the free album";
     q("#ft-lede").textContent = `Drop your name and email and we’ll email you all ${n} ${album.band} recordings to keep.`;
     q("#ft-inbox").textContent = `Your ${album.band} songs are on the way to your inbox. Check your email in a minute or two.`;
   }
@@ -132,7 +134,7 @@ export function initFreeTrack() {
       .finally(() => {
         busy = false;
         btn.disabled = false;
-        btn.textContent = "Get my free track";
+        btn.textContent = album ? "Get the free album" : "Get my free track";
       });
   });
 
