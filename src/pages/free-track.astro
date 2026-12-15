@@ -5,11 +5,10 @@ import logo from "../assets/logo/tritone-wordmark-white.png";
 import "../styles/forms.css";
 import { getEntry } from "astro:content";
 
-// Every Lucky 7 recording on the band page, offered as downloads by the ?track=lucky-7 QR signs.
+// Lucky 7 songs on the band page: the ?track=lucky-7 QR signs promise them all. They are emailed by the
+// free-track Apps Script (links to /audio/lucky-7/*.mp3 and the ZIP built by scripts/band-zips.mjs).
 const l7 = await getEntry("bands", "lucky-7");
-const l7Tracks = (l7?.data.tracks ?? [])
-  .filter((t) => t.src.startsWith("/audio/"))
-  .map((t) => ({ title: t.title, src: t.src, file: `lucky-7-${t.src.split("/").pop()!.replace(/\.mp3$/, "")}-tritone-productions.mp3` }));
+const l7Tracks = (l7?.data.tracks ?? []).filter((t) => t.src.startsWith("/audio/"));
 
 // Tip handles exactly as they appear on the old /free-track page (site archive). Cash App dropped.
 const tips = [
@@ -30,7 +29,7 @@ const socials = [
         <!-- 1. Sign up -->
         <div class="tf-screen" data-screen="form">
           <p class="eyebrow m-0 text-center text-stone">Oakland, CA</p>
-          <h1 class="disp mb-3 mt-2 text-center text-[clamp(2.4rem,9vw,3.6rem)] leading-[0.92]">A free track, on us</h1>
+          <h1 class="disp mb-3 mt-2 text-center text-[clamp(2.4rem,9vw,3.6rem)] leading-[0.92]" id="ft-title">A free track, on us</h1>
           <p class="mx-auto mb-7 mt-0 max-w-[36ch] text-center text-white/85" id="ft-lede">Drop your name and email and we'll send a free track straight to your inbox.</p>
           <form id="ft-form" novalidate>
             <div class="tf-row">
@@ -68,19 +67,7 @@ const socials = [
           <div class="tf-check mx-auto" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <h2 class="disp m-0 text-[clamp(2.4rem,9vw,3.4rem)] leading-[0.92]">Awesome!</h2>
           <p class="mx-auto mb-0 mt-3 max-w-[34ch] text-white/85" id="ft-inbox">Check your inbox for your free track download link.</p>
-          <div id="ft-gift" class="mt-6" hidden>
-            <a id="ft-gift-link" href="#" download class="tf-btn inline-flex items-center justify-center no-underline">Download your song</a>
-            <p class="mb-0 mt-2 text-[14px] text-stone" id="ft-gift-note"></p>
-          </div>
-          <div id="ft-album" class="mt-6 text-left" hidden data-count={l7Tracks.length}>
-            <a href="/audio/lucky-7/lucky-7-tritone-productions.zip" download="lucky-7-tritone-productions.zip" data-album-track class="tf-btn flex items-center justify-center no-underline">Download all {l7Tracks.length} songs (ZIP)</a>
-            <p class="eyebrow m-0 mb-3 mt-6 text-center text-stone">Or one at a time · MP3</p>
-            <ul class="m-0 grid list-none gap-2 p-0">
-              {l7Tracks.map((t) => (
-                <li><a href={t.src} download={t.file} data-album-track class="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-stone/50 bg-stone/10 px-4 py-2 font-semibold text-white no-underline hover:border-white"><span>{t.title}</span><span class="text-[14px] font-normal text-stone">Download ↓</span></a></li>
-              ))}
-            </ul>
-          </div>
+          <div id="ft-album" hidden data-count={l7Tracks.length}></div>
           <p class="eyebrow mb-4 mt-8 text-stone">Want to support the music? Leave a tip</p>
           <div class="grid gap-3 sm:grid-cols-2">
             {tips.map((t) => (
