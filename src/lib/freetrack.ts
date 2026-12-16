@@ -43,6 +43,7 @@ export function initFreeTrack() {
   const q = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
 
   const screens = {
+    choose: q("[data-screen=choose]"),
     form: q("[data-screen=form]"),
     tip: q("[data-screen=tip]"),
     thanks: q("[data-screen=thanks]"),
@@ -72,12 +73,13 @@ export function initFreeTrack() {
   if (album) {
     const n = albumEl.dataset.count;
     q("#ft-title").textContent = "A free album, on us";
-    q("#ft-submit").textContent = "Get the free album";
-    q("#ft-lede").textContent = `Drop your name and email and we’ll email you all ${n} ${album.band} recordings to keep.`;
+    q("#ft-want").textContent = "Get the free album";
+    q("#ft-lede").textContent = `Leave your name and email and we’ll send you all ${n} ${album.band} recordings to keep. Or just tip the band.`;
+    q("#ft-form-lede").textContent = `Your name and email, and all ${n} ${album.band} recordings are on the way.`;
     q("#ft-inbox").textContent = `Your ${album.band} songs are on the way to your inbox. Check your email in a minute or two.`;
   }
   if (gift) {
-    q("#ft-lede").textContent = `Drop your name and email and we’ll email you ${gift.band}'s “${gift.title}” to keep.`;
+    q("#ft-lede").textContent = `Leave your name and email and we’ll send you ${gift.band}'s “${gift.title}” to keep. Or just tip the band.`;
     q("#ft-inbox").textContent = `“${gift.title}” is on the way to your inbox. Check your email in a minute or two.`;
   }
 
@@ -134,16 +136,18 @@ export function initFreeTrack() {
       .finally(() => {
         busy = false;
         btn.disabled = false;
-        btn.textContent = album ? "Get the free album" : "Get my free track";
+        btn.textContent = "Send it";
       });
   });
 
   root.querySelectorAll<HTMLAnchorElement>("[data-tip]").forEach((a) =>
     a.addEventListener("click", () => {
       track("free_track", "tip_" + (a.dataset.tip || "link").toLowerCase());
-      if (!screens.tip.hidden) setTimeout(() => go("thanks"), 400);
+      if (screens.form.hidden) setTimeout(() => go("thanks"), 400);
     }),
   );
+  q("[data-want]").addEventListener("click", () => { track("free_track", "want_music"); go("form"); first.focus(); });
+  q("[data-back]").addEventListener("click", () => go("choose"));
   q("[data-skip]").addEventListener("click", () => go("thanks"));
-  q("[data-restart]").addEventListener("click", () => { form.reset(); go("form"); });
+  q("[data-restart]").addEventListener("click", () => { form.reset(); go("choose"); });
 }
