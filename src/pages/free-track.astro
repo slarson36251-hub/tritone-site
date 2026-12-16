@@ -26,11 +26,27 @@ const socials = [
       <Image src={logo} alt="Tritone Productions" class="mx-auto mb-8 h-16 w-auto md:h-20" widths={[240, 480]} sizes="200px" loading="eager" />
 
       <div class="tf-card">
-        <!-- 1. Sign up -->
-        <div class="tf-screen" data-screen="form">
-          <p class="eyebrow m-0 text-center text-stone">Oakland, CA</p>
-          <h1 class="disp mb-3 mt-2 text-center text-[clamp(2.4rem,9vw,3.6rem)] leading-[0.92]" id="ft-title">A free track, on us</h1>
-          <p class="mx-auto mb-7 mt-0 max-w-[36ch] text-center text-white/85" id="ft-lede">Drop your name and email and we'll send a free track straight to your inbox.</p>
+        <!-- 1. Choose: the free album (name and email) or just tip -->
+        <div class="tf-screen text-center" data-screen="choose">
+          <p class="eyebrow m-0 text-stone">Oakland, CA</p>
+          <h1 class="disp mb-3 mt-2 text-[clamp(2.4rem,9vw,3.6rem)] leading-[0.92]" id="ft-title">A free track, on us</h1>
+          <p class="mx-auto mb-6 mt-0 max-w-[36ch] text-white/85" id="ft-lede">Leave your name and email and we'll send a free track straight to your inbox. Or just tip the band.</p>
+          <button type="button" data-want class="tf-btn mt-0 min-h-20 text-xl" id="ft-want">Get my free track</button>
+          <p class="eyebrow mb-4 mt-8 text-stone">Or just tip the band</p>
+          <div class="grid gap-3 sm:grid-cols-2">
+            {tips.map((t) => (
+              <a href={t.href} target="_blank" rel="noopener" data-tip={t.label} class="flex min-h-20 flex-col items-center justify-center rounded-2xl border-2 border-stone/50 bg-stone/10 px-4 py-4 no-underline transition-colors hover:border-white">
+                <span class="disp text-2xl">{t.label}</span>
+                <span class="text-[14px] text-stone">Tap to open {t.label}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <!-- 2. Sign up -->
+        <div class="tf-screen" data-screen="form" hidden>
+          <h2 class="disp mb-3 mt-0 text-center text-[clamp(2.2rem,8vw,3.2rem)] leading-[0.92]">Where should we send it?</h2>
+          <p class="mx-auto mb-7 mt-0 max-w-[36ch] text-center text-white/85" id="ft-form-lede">Your name and email, and it's on the way.</p>
           <form id="ft-form" novalidate>
             <div class="tf-row">
               <div class="tf-field">
@@ -54,15 +70,13 @@ const socials = [
               <input id="ft-company" name="company" type="text" tabindex="-1" autocomplete="off" />
             </div>
             <div class="tf-notice" id="ft-msg" role="alert" hidden></div>
-            <button type="submit" class="tf-btn" id="ft-submit">Get my free track</button>
-            <p class="tf-foot">No spam. One free track, then the occasional show note.</p>
+            <button type="submit" class="tf-btn" id="ft-submit">Send it</button>
+            <p class="tf-foot">No spam. Your free music, then the occasional show note.</p>
           </form>
-          <p class="mb-0 mt-6 text-center text-[15px] text-white/85">Just here to tip the band?
-            {tips.map((t, i) => (<>{i ? " or " : " "}<a href={t.href} target="_blank" rel="noopener" data-tip={t.label} class="font-semibold text-white underline underline-offset-4">{t.label}</a></>))}
-          </p>
+          <button type="button" data-back class="mx-auto mt-4 block min-h-12 cursor-pointer border-0 bg-transparent px-3 font-semibold text-white underline-offset-4 hover:underline">← Back</button>
         </div>
 
-        <!-- 2. Tip -->
+        <!-- 3. Tip -->
         <div class="tf-screen text-center" data-screen="tip" hidden>
           <div class="tf-check mx-auto" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <h2 class="disp m-0 text-[clamp(2.4rem,9vw,3.4rem)] leading-[0.92]">Awesome!</h2>
@@ -71,8 +85,8 @@ const socials = [
           <p class="eyebrow mb-4 mt-8 text-stone">Want to support the music? Leave a tip</p>
           <div class="grid gap-3 sm:grid-cols-2">
             {tips.map((t) => (
-              <a href={t.href} target="_blank" rel="noopener" data-tip={t.label} class="flex min-h-16 flex-col items-center justify-center rounded-2xl border border-stone/50 bg-stone/10 px-4 py-3 no-underline transition-colors hover:border-white">
-                <span class="disp text-xl">{t.label}</span>
+              <a href={t.href} target="_blank" rel="noopener" data-tip={t.label} class="flex min-h-20 flex-col items-center justify-center rounded-2xl border-2 border-stone/50 bg-stone/10 px-4 py-4 no-underline transition-colors hover:border-white">
+                <span class="disp text-2xl">{t.label}</span>
                 <span class="text-[14px] text-stone">Tap to open {t.label}</span>
               </a>
             ))}
@@ -80,7 +94,7 @@ const socials = [
           <button type="button" data-skip class="mt-6 min-h-12 cursor-pointer border-0 bg-transparent px-3 font-semibold text-white underline-offset-4 hover:underline">No thanks, I'm good →</button>
         </div>
 
-        <!-- 3. Thanks -->
+        <!-- 4. Thanks -->
         <div class="tf-screen text-center" data-screen="thanks" hidden>
           <h2 class="disp m-0 text-[clamp(2.4rem,9vw,3.4rem)] leading-[0.92]">Thank you<br />so much!</h2>
           <p class="mx-auto mb-0 mt-3 max-w-[34ch] text-white/85">Thanks for the support. Enjoy the rest of the set.</p>
